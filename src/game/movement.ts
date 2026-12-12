@@ -8,7 +8,7 @@ export const followRoute = (actor: Actor, route: Vec[], speed: number, dt: numbe
     const p = route[0];
     const dx = p.x - actor.x, dy = p.y - actor.y, d = Math.hypot(dx, dy);
     if (d < 1e-4) { route.shift(); continue; }
-    actor.ta = Math.atan2(dy, dx);
+    actor.targetAngle = Math.atan2(dy, dx);
     if (d <= step) {
       actor.x = p.x;
       actor.y = p.y;
@@ -20,5 +20,5 @@ export const followRoute = (actor: Actor, route: Vec[], speed: number, dt: numbe
       step = 0;
     }
   }
-  actor.a = turnTo(actor.a, actor.ta ?? actor.a, dt * TURN_RATE);
+  actor.angle = turnTo(actor.angle, actor.targetAngle ?? actor.angle, dt * TURN_RATE);
 };

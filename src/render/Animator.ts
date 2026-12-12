@@ -29,7 +29,7 @@ export class Animator {
       this.walkPhase = 0;
       this.doorOpen = 0;
       this.doorVel = 0;
-      this.facing = game.player.fx || 1;
+      this.facing = game.player.facingX || 1;
     }
     this.popT += dt;
 
@@ -37,7 +37,7 @@ export class Animator {
     const moving = p.path.length > 0 && !game.hidden();
     this.walkBlend = approach(this.walkBlend, moving ? 1 : 0, ANIM.walkEase, dt);
     this.walkPhase += dt * ANIM.walkRate * this.walkBlend;
-    this.facing = approach(this.facing, p.fx || 1, ANIM.turnEase, dt);
+    this.facing = approach(this.facing, p.facingX || 1, ANIM.turnEase, dt);
     this.lean = approach(this.lean, moving ? 1 : 0, 4, dt);
 
     // Pet door swings on a soft spring.
@@ -46,7 +46,7 @@ export class Animator {
     this.doorOpen += this.doorVel * dt;
 
     game.cookies.forEach((k, i) => {
-      if (k.got && this.gotAt[i] === null) this.gotAt[i] = this.clock;
+      if (k.collected && this.gotAt[i] === null) this.gotAt[i] = this.clock;
     });
     game.guards.forEach((g, i) => {
       const rate = g.state === 'chase' ? ANIM.brushSpinChase : ANIM.brushSpin;

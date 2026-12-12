@@ -1,126 +1,181 @@
 # Midnight Snack
 
-A horror stealth game for phones, built with React Native (Expo) and React Native Skia.
+A top-down stealth game built with Expo and React Native Skia. You play as a little robot sneaking through a dark kitchen to collect cookies while avoiding robo-vacuum cleaners that patrol the floors.
 
-The lights are out. Draw a path for a little AI robot so it grabs every cookie in the kitchen and slips out through the pet door, without getting caught by the robot vacuums prowling in the dark. You can only see what your robot's lamp lights up and what the vacuums' beams hit.
+## Gameplay
 
-No music, just sound effects: footsteps, a heartbeat that speeds up as a vacuum gets close, creaking floorboards, a screech when you're spotted, and sounds for pickups, the door unlocking, getting caught and escaping. Play with headphones.
+- Collect every cookie on the level, then escape through the pet door
+- Tap anywhere to walk there, or drag to draw a custom path
+- Stay out of the vacuums' light beams — hide inside boxes to break line of sight
+- Fewer times spotted = more stars at the end
 
-## Requirements
+## Tech Stack
 
-- Node.js **22.13 or newer** is recommended (Expo SDK 58 requires it). On Node 20, always start the app through the npm scripts below (`npm run web`, `npm start`, ...): they go through `scripts/expo.cjs`, which adds the `Promise.withResolvers` function Node 20 is missing. Running `npx expo start` directly on Node 20 crashes with `Promise.withResolvers is not a function`.
-- For a phone: Android device or emulator, or an iPhone with a development build (see below)
+| Layer | Technology |
+|---|---|
+| Framework | Expo SDK 58 / React Native 0.88 |
+| Rendering | `@shopify/react-native-skia` — all game graphics drawn on a Skia canvas each frame |
+| Audio | `expo-audio` — positional sound cues (footsteps, heartbeat, creaks) |
+| Fonts | `@expo-google-fonts/caveat` (handwritten style) |
 
-## Run it
-
-```bash
-npm install          # also copies the Skia web runtime into public/
-npm run web          # play in the browser
-npm run android      # Android device or emulator
-npm run ios          # iOS (macOS only)
-```
-
-React Native Skia and expo-audio include native code, so the **Expo Go app can't run this project**. On a phone, use a development build:
-
-```bash
-npx expo run:android
-# or build in the cloud
-npx eas-cli@latest build --profile development --platform android
-```
-
-## How to play
-
-- Tap anywhere to walk there. Tapping a counter walks to the nearest open floor next to it.
-- Drag to draw an exact route. Start the drag on the robot, or anywhere else: the robot walks to where your finger started, then follows the line.
-- Vacuums see along their light beams; walls block them. If one spots you, the screen flashes red and it chases you.
-- Hide inside cardboard boxes. You can't be seen or caught while inside one.
-- Collect every cookie to unlock the pet door, then reach it to escape.
-- Stars: 3 if never spotted, 2 if spotted once or twice, 1 otherwise.
-
-## Project layout
-
-
+## Project Structure
 
 ```
-App.tsx                      fonts, safe area, status bar
 src/
-  screens/GameScreen.tsx     puts the hooks and components together
-  SkiaGate(.web).tsx         loads Skia on web before the game; native renders directly
-  theme.ts                   UI colors and fonts
-
-  constants/
-    game.ts                  speeds, ranges, guard timings, input thresholds, scoring
-    audio.ts                 volumes and timings for footsteps, heartbeat, creaks
-    render.ts                palette, lighting, flicker, screen effects, layout
-
-  game/                      pure game logic (no React, no drawing)
-    Game.ts                  game state + tick; emits events to listeners
-    grid.ts                  tiles, walls, line of sight, pathfinding, path smoothing
-    guards.ts                vacuum AI: vision, patrol, chase, search
-    player.ts                drawn paths and tap-to-walk routing
-    movement.ts              moving an actor along a route
-    particles.ts             pickup bursts
-    level.ts                 builds a playable level from a map
-    levels.ts                level maps and patrol routes
-    scoring.ts               stars from times spotted
-    selectors.ts             snapshot for the UI + derived labels (level, cookies, stars, summary)
-    math.ts, types.ts
-
-  hooks/
-    useGame.ts               owns the Game, exposes snapshot + start / restart / loadLevel
-    useGameEvent.ts          subscribes a handler to game events
-    useGameLoop.ts           frame loop: tick, draw, returns the Skia picture
-    useGameSounds.ts         event sounds + footsteps, heartbeat, creaks
-    useRenderer.ts           owns the Renderer, triggers shake / red flash
-    useTouchControls.ts      tap-to-walk and drag-to-draw
-    useLayoutSize.ts         measures the game area
-
-  components/
-    game/GameView.tsx        game area (layout + loop + touch)
-    game/GameCanvas.tsx      Skia canvas
-    hud/Header.tsx, Stat.tsx, RestartButton.tsx
-    cards/GameOverlay.tsx    picks the card for the current mode
-    cards/IntroCard.tsx, CaughtCard.tsx, EscapedCard.tsx
-    cards/Card.tsx, CardText.tsx, CardButton.tsx
-
-  render/                    Skia drawing
-    Renderer.ts              draws one frame in order
-    staticLayer.ts           floor, counters, boxes, cobwebs (cached per level)
-    lighting.ts              darkness, beams, vignette, grain, danger pulse
-    robot.ts, vacuum.ts, items.ts
-    ScreenFx.ts              flicker, shake, red flash
-    paint.ts, layout.ts, types.ts
-
-  audio/sfx.ts               loads and plays sound effects (expo-audio)
-scripts/make-sfx.mjs         synthesizes the sound effects into assets/sfx/
+├── game/               # Pure game logic — no React, no rendering
+│   ├── types.ts        # Shared interfaces: Vec, Actor, Player, Guard, Cookie, Particle
+│   ├── Game.ts         # Central game class: state, tick loop, event emitter
+│   ├── guards.ts       # Guard AI: patrol → chase → search state machine
+│   ├── movement.ts     # followRoute(): moves any Actor along a path each frame
+│   ├── player.ts       # Player creation, path appending, route finding
+│   ├── grid.ts         # Tile grid: BFS pathfinding, line-of-sight, walkability
+│   ├── particles.ts    # Cookie-collect burst particles
+│   ├── scoring.ts      # Star rating based on spotted count
+│   ├── selectors.ts    # Pure read-only projections of Game state for the UI
+│   ├── level.ts        # Parses a Level definition into runtime state
+│   ├── levels.ts       # Level definitions (tile maps + guard waypoints)
+│   └── math.ts         # Vec math: dist, angleDiff, turnTo, hash
+│
+├── render/             # Skia drawing — reads game state, never writes it
+│   ├── Renderer.ts     # Main draw() entry point; owns Layout, Animator, ScreenFx
+│   ├── layout.ts       # computeLayout(): tile size + offsets for any screen size
+│   ├── types.ts        # Layout and DrawContext interfaces
+│   ├── Animator.ts     # Visual-only motion state (walk blend, door spring, pop-in)
+│   ├── ScreenFx.ts     # Camera shake, flash, and lamp flicker
+│   ├── staticLayer.ts  # Cached background: floor tiles, counters, cobwebs, boxes
+│   ├── items.ts        # Cookies, exit door, player path, particles, dust
+│   ├── robot.ts        # Player robot character (body, limbs, screen eyes)
+│   ├── vacuum.ts       # Guard vacuum robots + vision cone geometry
+│   ├── lighting.ts     # Night layer, lamp, cone tints, danger pulse, vignette
+│   ├── paint.ts        # Skia paint helpers: fill, stroke, glow, radial gradient
+│   └── pencil.ts       # Hand-drawn look: wobbly outlines, hatching, paper grain
+│
+├── hooks/              # React hooks that connect game logic to the UI
+│   ├── useGame.ts      # Creates the Game instance, exposes snapshot + controls
+│   ├── useGameLoop.ts  # requestAnimationFrame loop: tick → draw → setState
+│   ├── useRenderer.ts  # Creates the Renderer, wires spotted/caught screen effects
+│   ├── useGameSounds.ts# Footsteps, heartbeat, ambient creaks, event sounds
+│   ├── useGameEvent.ts # Subscribes to Game events with a stable ref handler
+│   ├── useTouchControls.ts # Maps touch gestures to game.walkTo / addPathPoint
+│   └── useLayoutSize.ts # Measures a View and exposes its pixel Size
+│
+├── components/
+│   ├── game/
+│   │   ├── GameView.tsx    # Hosts the Skia canvas + touch responder
+│   │   └── GameCanvas.tsx  # memo'd <Canvas><Picture/></Canvas>
+│   ├── cards/
+│   │   ├── GameOverlay.tsx # Switches between Intro / Caught / Escaped cards
+│   │   ├── IntroCard.tsx   # Level briefing shown before play starts
+│   │   ├── CaughtCard.tsx  # Game-over card
+│   │   ├── EscapedCard.tsx # Victory card with animated star rating
+│   │   ├── Card.tsx        # Shared animated card container (spring entrance)
+│   │   ├── CardButton.tsx  # Paper-cut button with press animation
+│   │   └── CardText.tsx    # Body text in Caveat font
+│   ├── hud/
+│   │   ├── Header.tsx      # Level, cookie count, spotted counter, restart button
+│   │   ├── Stat.tsx        # A single label+value HUD item
+│   │   └── RestartButton.tsx
+│   └── paper/
+│       ├── PaperPanel.tsx  # Skia-backed torn-paper background panel
+│       └── useSpring.ts    # useEntrance() and usePress() Animated spring hooks
+│
+├── constants/
+│   ├── game.ts         # Gameplay tuning: speeds, radii, guard timings, particles
+│   ├── render.ts       # Visual tuning: palette, lighting, animation, layout
+│   └── audio.ts        # Volume levels, heartbeat range, creak timing
+│
+├── audio/
+│   └── sfx.ts          # expo-audio player pool: initSounds / playSound / releaseSounds
+│
+├── screens/
+│   └── GameScreen.tsx  # Root screen: wires useGame + useRenderer + useGameSounds
+│
+├── SkiaGate.tsx        # Native: renders GameScreen directly
+├── SkiaGate.web.tsx    # Web: wraps GameScreen in WithSkiaWeb for WASM load
+└── theme.ts            # Shared colors and font names for React Native components
 ```
 
-## Sound effects
+## How the Game Loop Works
 
-All sounds are synthesized by `scripts/make-sfx.mjs` (no downloaded audio). Tweak the recipes there and regenerate:
+Each frame, `useGameLoop` runs:
+
+```
+requestAnimationFrame
+  └─ game.tick(dt)             — moves player along path, steps guard AI, collects cookies
+  └─ game.stepParticles(dt)    — ages and moves cookie-burst particles
+  └─ tickSounds(dt)            — footsteps, proximity heartbeat, ambient creaks
+  └─ renderer.draw(game, dt)
+        ├─ Animator.update()       — smooths walk blend, door spring, entity pop-in
+        ├─ ScreenFx.update()       — decays shake/flash, animates lamp flicker
+        ├─ drawDesk()              — cached wood-grain desk background
+        ├─ StaticLayer.get()       — cached floor tiles, counters, cobwebs, boxes
+        ├─ drawExit / drawCookies / drawPlayerPath
+        ├─ drawVacuum × N          — guard bodies, spinning brushes
+        ├─ drawRobot               — player character with walk animation
+        ├─ drawDarkness            — night ink layer, cut out by lamp + vision cones
+        ├─ drawConeTints           — coloured tint over each cone (patrol/chase/search)
+        ├─ drawCookieGlints / drawVacuumEye / drawRobotGlow
+        ├─ drawDust                — ambient floating motes
+        ├─ drawParticles           — cookie-collect burst sparks
+        └─ drawPostEffects         — vignette, paper grain, red danger pulse
+  └─ setPicture(skPicture)     — React re-renders the Canvas with the new frame
+```
+
+## Getting Started
+
+```bash
+# Install dependencies
+npm install
+
+# Start the dev server
+npx expo start          # Scan QR with Expo Go or a dev build
+npx expo start --web    # Run in the browser
+
+# Type-check
+npx tsc --noEmit
+
+# Lint
+npx expo lint
+```
+
+> **Note:** `@shopify/react-native-skia` requires native code. Use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) rather than Expo Go on device, or run on web.
+
+## Adding Levels
+
+Open `src/game/levels.ts` and add a new entry to the `LEVELS` array:
+
+```ts
+{
+  name: 'My Level',
+  // Tile key:
+  //   '#' = wall / kitchen counter
+  //   '.' = walkable floor
+  //   'P' = player start position
+  //   'C' = cookie
+  //   'H' = hide spot (box the player can crouch in)
+  //   'E' = exit (pet door)
+  map: [
+    '#########',
+    '#P.C..#.#',
+    '#.###...#',
+    '#C....H.#',
+    '#####.#.#',
+    '#.......#',
+    '#.#E#####',
+    '#########',
+  ],
+  // Each entry is one guard's patrol waypoints as [row, col] pairs.
+  // The guard starts at waypoints[0] and loops through them in order.
+  guards: [
+    [[1, 5], [4, 5], [4, 1]],
+  ],
+}
+```
+
+## Sound Effects
+
+Sound files live in `assets/sfx/`. To regenerate them from the synthesis script:
 
 ```bash
 npm run sfx
-```
-
-## Adding a level
-
-Add an entry to `LEVELS` in `src/game/levels.ts`. The map is a text grid where every row has the same length:
-
-| Character | Meaning |
-
-| `#` | Counter (wall) |
-| `.` | Floor |
-| `P` | Robot start |
-| `C` | Cookie |
-| `H` | Cardboard box (hiding spot) |
-| `E` | Pet door (exit) |
-
-`guards` is a list of patrol routes, one per vacuum. Each route is a list of `[row, col]` floor tiles; the vacuum walks between them in order and loops.
-
-## Checks
-
-```bash
-npm run typecheck
-npm run lint
 ```

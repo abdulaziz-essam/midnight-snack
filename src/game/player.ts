@@ -3,7 +3,7 @@ import { canWalkStraight, findPath, isWalkable, nearestOpen, smoothPath, type Gr
 import { dist } from './math';
 import type { Player, Vec } from './types';
 
-export const createPlayer = (at: Vec): Player => ({ ...at, a: PLAYER_START_ANGLE, fx: 1, path: [] });
+export const createPlayer = (at: Vec): Player => ({ ...at, angle: PLAYER_START_ANGLE, facingX: 1, path: [] });
 
 export const appendPathPoint = (grid: Grid, player: Player, p: Vec) => {
   const { path } = player;

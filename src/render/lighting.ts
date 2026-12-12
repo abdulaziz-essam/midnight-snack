@@ -16,38 +16,38 @@ const cutPaint = () => {
 };
 
 /** The night: a deep ink wash over the desk, cut away by lamp, pet-door light and vacuum beams. */
-export const drawDarkness = ({ c, T, game, flicker, layout }: DrawContext, cones: SkPath[]) => {
-  const { ox, oy, w, h } = layout;
-  c.saveLayer();
-  c.drawRect(rect(-ox - w * 0.3, -oy - h * 0.3, w * 1.6, h * 1.6), fill(PALETTE.night, LIGHTING.darkness));
+export const drawDarkness = ({ canvas, tileSize, game, flicker, layout }: DrawContext, cones: SkPath[]) => {
+  const { offsetX, offsetY, width, height } = layout;
+  canvas.saveLayer();
+  canvas.drawRect(rect(-offsetX - width * 0.3, -offsetY - height * 0.3, width * 1.6, height * 1.6), fill(PALETTE.night, LIGHTING.darkness));
   const cutter = cutPaint();
 
   const { x, y } = game.player;
-  const lampR = T * LIGHTING.lampRadius * flicker;
-  cutter.setShader(radial(x * T, y * T, lampR, [['rgba(0,0,0,1)', 0], ['rgba(0,0,0,0.85)', 0.45], ['rgba(0,0,0,0)', 1]]));
-  c.drawCircle(x * T, y * T, lampR, cutter);
+  const lampR = tileSize * LIGHTING.lampRadius * flicker;
+  cutter.setShader(radial(x * tileSize, y * tileSize, lampR, [['rgba(0,0,0,1)', 0], ['rgba(0,0,0,0.85)', 0.45], ['rgba(0,0,0,0)', 1]]));
+  canvas.drawCircle(x * tileSize, y * tileSize, lampR, cutter);
 
   game.guards.forEach((guard, i) => {
-    cutter.setShader(radial(guard.x * T, guard.y * T, VIEW_RANGE * T, [['rgba(0,0,0,0.95)', 0], ['rgba(0,0,0,0.6)', 0.6], ['rgba(0,0,0,0)', 1]]));
-    c.drawPath(cones[i], cutter);
+    cutter.setShader(radial(guard.x * tileSize, guard.y * tileSize, VIEW_RANGE * tileSize, [['rgba(0,0,0,0.95)', 0], ['rgba(0,0,0,0.6)', 0.6], ['rgba(0,0,0,0)', 1]]));
+    canvas.drawPath(cones[i], cutter);
   });
 
   if (game.exitOpen) {
-    const r = T * LIGHTING.exitGlowRadius;
-    cutter.setShader(radial(game.exitPos.x * T, game.exitPos.y * T, r, [['rgba(0,0,0,0.9)', 0], ['rgba(0,0,0,0)', 1]]));
-    c.drawCircle(game.exitPos.x * T, game.exitPos.y * T, r, cutter);
+    const r = tileSize * LIGHTING.exitGlowRadius;
+    cutter.setShader(radial(game.exitPos.x * tileSize, game.exitPos.y * tileSize, r, [['rgba(0,0,0,0.9)', 0], ['rgba(0,0,0,0)', 1]]));
+    canvas.drawCircle(game.exitPos.x * tileSize, game.exitPos.y * tileSize, r, cutter);
   }
-  c.restore();
+  canvas.restore();
 };
 
-export const drawConeTints = ({ c, T, game }: DrawContext, cones: SkPath[]) => {
+export const drawConeTints = ({ canvas, tileSize, game }: DrawContext, cones: SkPath[]) => {
   game.guards.forEach((guard: Guard, i) => {
     const rgb = CONE_TINT[guard.state];
     const tint = Skia.Paint();
     tint.setAntiAlias(true);
     tint.setBlendMode(BlendMode.Plus);
-    tint.setShader(radial(guard.x * T, guard.y * T, VIEW_RANGE * T, [[`rgba(${rgb},0.26)`, 0], [`rgba(${rgb},0.08)`, 0.7], [`rgba(${rgb},0)`, 1]]));
-    c.drawPath(cones[i], tint);
+    tint.setShader(radial(guard.x * tileSize, guard.y * tileSize, VIEW_RANGE * tileSize, [[`rgba(${rgb},0.26)`, 0], [`rgba(${rgb},0.08)`, 0.7], [`rgba(${rgb},0)`, 1]]));
+    canvas.drawPath(cones[i], tint);
   });
 };
 

@@ -21,7 +21,7 @@ export const buildLevel = (level: Level): LevelState => {
   grid.cells.forEach((row, r) =>
     row.forEach((ch, c) => {
       const p = tileCenter(c, r);
-      if (ch === TILE.cookie) cookies.push({ ...p, got: false });
+      if (ch === TILE.cookie) cookies.push({ ...p, collected: false });
       if (ch === TILE.player) player = createPlayer(p);
       if (ch === TILE.exit) exitPos = p;
     }),

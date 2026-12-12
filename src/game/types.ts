@@ -14,36 +14,36 @@ export interface Level {
 }
 
 export interface Actor extends Vec {
-  a: number;
-  ta?: number;
+  angle: number;
+  targetAngle?: number;
 }
 
 export interface Player extends Actor {
-  fx: number;
+  facingX: number;
   path: Vec[];
 }
 
 export interface Guard extends Actor {
-  wps: Vec[];
-  wi: number;
+  waypoints: Vec[];
+  waypointIndex: number;
   route: Vec[];
   state: GuardState;
   wait: number;
-  baseA: number;
-  repath: number;
-  lost: number;
-  last: Vec | null;
+  baseAngle: number;
+  repathTimer: number;
+  lostTimer: number;
+  lastKnownPos: Vec | null;
 }
 
 export interface Cookie extends Vec {
-  got: boolean;
+  collected: boolean;
 }
 
 export interface Particle extends Vec {
-  vx: number;
-  vy: number;
+  velocityX: number;
+  velocityY: number;
   life: number;
   max: number;
   kind: 'star' | 'crumb' | 'text';
-  rot: number;
+  rotation: number;
 }

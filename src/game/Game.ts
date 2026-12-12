@@ -42,11 +42,11 @@ export class Game {
   }
 
   get cookiesGot() {
-    return this.cookies.filter((c) => c.got).length;
+    return this.cookies.filter((c) => c.collected).length;
   }
 
   get exitOpen() {
-    return this.cookies.every((c) => c.got);
+    return this.cookies.every((c) => c.collected);
   }
 
   get stars() {
@@ -143,8 +143,8 @@ export class Game {
 
   private collectCookies() {
     for (const cookie of this.cookies) {
-      if (cookie.got || dist(cookie, this.player) >= PICKUP_RADIUS) continue;
-      cookie.got = true;
+      if (cookie.collected || dist(cookie, this.player) >= PICKUP_RADIUS) continue;
+      cookie.collected = true;
       this.happyUntil = this.time + HAPPY_DURATION;
       this.particles.push(...createBurst(cookie));
       this.emit(this.exitOpen ? 'unlocked' : 'pickup');

@@ -9,13 +9,13 @@ import { fill, glow, oval } from './paint';
 import { circlePts, cut, ellipsePts, inkLine, layer, sprite } from './pencil';
 import type { DrawContext } from './types';
 
-export const buildVisionCone = (game: Game, guard: Guard, T: number): SkPath => {
+export const buildVisionCone = (game: Game, guard: Guard, tileSize: number): SkPath => {
   const pb = Skia.PathBuilder.Make();
-  pb.moveTo(guard.x * T, guard.y * T);
+  pb.moveTo(guard.x * tileSize, guard.y * tileSize);
   for (let i = 0; i <= LIGHTING.coneSteps; i++) {
-    const a = guard.a - VIEW_HALF_ANGLE + (2 * VIEW_HALF_ANGLE * i) / LIGHTING.coneSteps;
+    const a = guard.angle - VIEW_HALF_ANGLE + (2 * VIEW_HALF_ANGLE * i) / LIGHTING.coneSteps;
     const d = rayLength(game.grid, guard, a, VIEW_RANGE, LIGHTING.coneMarch);
-    pb.lineTo((guard.x + Math.cos(a) * d) * T, (guard.y + Math.sin(a) * d) * T);
+    pb.lineTo((guard.x + Math.cos(a) * d) * tileSize, (guard.y + Math.sin(a) * d) * tileSize);
   }
   pb.close();
   return pb.build();
@@ -27,54 +27,54 @@ const eyeColor = (guard: Guard) => {
   return PALETTE.eyePatrol;
 };
 
-const bodyPiece = (T: number) =>
-  sprite(`vac|${T.toFixed(1)}`, T, (cv) => {
-    cut(cv, circlePts(0, 0, T * 0.36, 18), PALETTE.vacuumRing, { T, seed: 41, lw: Math.max(1, T * 0.04) });
-    layer(cv, circlePts(0, 0, T * 0.28, 16), PALETTE.vacuumBody, { T, seed: 42, shade: true, hatchAngle: -0.6 });
-    layer(cv, ellipsePts(-T * 0.1, -T * 0.09, T * 0.1, T * 0.045, 8), '#f4ead3', { T, seed: 43 });
+const bodyPiece = (tileSize: number) =>
+  sprite(`vac|${tileSize.toFixed(1)}`, tileSize, (cv) => {
+    cut(cv, circlePts(0, 0, tileSize * 0.36, 18), PALETTE.vacuumRing, { T: tileSize, seed: 41, lw: Math.max(1, tileSize * 0.04) });
+    layer(cv, circlePts(0, 0, tileSize * 0.28, 16), PALETTE.vacuumBody, { T: tileSize, seed: 42, shade: true, hatchAngle: -0.6 });
+    layer(cv, ellipsePts(-tileSize * 0.1, -tileSize * 0.09, tileSize * 0.1, tileSize * 0.045, 8), '#f4ead3', { T: tileSize, seed: 43 });
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * TAU;
-      cv.drawCircle(Math.cos(a) * T * 0.18, Math.sin(a) * T * 0.18, T * 0.018, fill(PALETTE.vacuumVent));
+      cv.drawCircle(Math.cos(a) * tileSize * 0.18, Math.sin(a) * tileSize * 0.18, tileSize * 0.018, fill(PALETTE.vacuumVent));
     }
   });
 
-export const drawVacuum = ({ c, T, game, anim }: DrawContext, guard: Guard, index: number) => {
+export const drawVacuum = ({ canvas, tileSize, game, anim }: DrawContext, guard: Guard, index: number) => {
   const s = Math.max(0.001, anim.pop(2 + index));
   // Soft rumble while chasing instead of random jitter.
-  const rumble = guard.state === 'chase' ? Math.sin(anim.clock * 40) * T * 0.012 : 0;
-  const bob = Math.sin(anim.clock * 1.6 + index * 1.7) * T * 0.008;
-  const x = guard.x * T + rumble, y = guard.y * T + bob;
-  oval(c, x + T * 0.05, y + T * 0.08, T * 0.38 * s, T * 0.34 * s, fill('#000000', 0.3));
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
-  c.rotate(toDegrees(guard.a), 0, 0);
+  const rumble = guard.state === 'chase' ? Math.sin(anim.clock * 40) * tileSize * 0.012 : 0;
+  const bob = Math.sin(anim.clock * 1.6 + index * 1.7) * tileSize * 0.008;
+  const x = guard.x * tileSize + rumble, y = guard.y * tileSize + bob;
+  oval(canvas, x + tileSize * 0.05, y + tileSize * 0.08, tileSize * 0.38 * s, tileSize * 0.34 * s, fill('#000000', 0.3));
+  canvas.save();
+  canvas.translate(x, y);
+  canvas.scale(s, s);
+  canvas.rotate(toDegrees(guard.angle), 0, 0);
   const phase = anim.brush[index] ?? 0;
   for (const side of [-1, 1]) {
     for (let i = 0; i < 3; i++) {
       const a = phase * side + (i * TAU) / 3;
-      inkLine(c, T * 0.26, side * T * 0.24, T * 0.26 + Math.cos(a) * T * 0.13, side * T * 0.24 + Math.sin(a) * T * 0.13, 60 + i, T, 0.02, PALETTE.vacuumBrush);
+      inkLine(canvas, tileSize * 0.26, side * tileSize * 0.24, tileSize * 0.26 + Math.cos(a) * tileSize * 0.13, side * tileSize * 0.24 + Math.sin(a) * tileSize * 0.13, 60 + i, tileSize, 0.02, PALETTE.vacuumBrush);
     }
   }
-  c.drawPicture(bodyPiece(T));
-  c.restore();
+  canvas.drawPicture(bodyPiece(tileSize));
+  canvas.restore();
 };
 
-export const drawVacuumEye = ({ c, T, anim }: DrawContext, guard: Guard, index: number) => {
+export const drawVacuumEye = ({ canvas, tileSize, anim }: DrawContext, guard: Guard, index: number) => {
   const s = anim.pop(2 + index);
   if (s < 0.4) return;
   const color = eyeColor(guard);
   const t = anim.clock;
   const pulse = guard.state === 'chase'
     ? 0.75 + Math.sin(t * 9) * 0.25
-    : 0.75 + Math.sin(t * 1.6 + guard.wps[0].x) * 0.2;
-  const ex = guard.x * T + Math.cos(guard.a) * T * 0.24;
-  const ey = guard.y * T + Math.sin(guard.a) * T * 0.24;
-  c.drawCircle(ex, ey, T * 0.2, glow(color, T * 0.12, 0.6 * pulse));
-  c.save();
-  c.translate(ex, ey);
-  c.rotate(toDegrees(guard.a), 0, 0);
-  oval(c, 0, 0, T * 0.045, T * 0.11, fill(color, pulse));
-  oval(c, 0, 0, T * 0.02, T * 0.07, fill(PALETTE.eyeCore, pulse));
-  c.restore();
+    : 0.75 + Math.sin(t * 1.6 + guard.waypoints[0].x) * 0.2;
+  const ex = guard.x * tileSize + Math.cos(guard.angle) * tileSize * 0.24;
+  const ey = guard.y * tileSize + Math.sin(guard.angle) * tileSize * 0.24;
+  canvas.drawCircle(ex, ey, tileSize * 0.2, glow(color, tileSize * 0.12, 0.6 * pulse));
+  canvas.save();
+  canvas.translate(ex, ey);
+  canvas.rotate(toDegrees(guard.angle), 0, 0);
+  oval(canvas, 0, 0, tileSize * 0.045, tileSize * 0.11, fill(color, pulse));
+  oval(canvas, 0, 0, tileSize * 0.02, tileSize * 0.07, fill(PALETTE.eyeCore, pulse));
+  canvas.restore();
 };
