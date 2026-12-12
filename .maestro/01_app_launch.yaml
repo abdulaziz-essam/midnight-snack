@@ -1,0 +1,5 @@
+appId: com.aek20.midnightsnack
+---
+# Verifies the app opens and shows the intro card for the first level.
+- launchApp
+- assertVisible: "Level 1"

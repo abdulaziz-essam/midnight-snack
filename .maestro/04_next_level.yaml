@@ -1,0 +1,10 @@
+appId: com.aek20.midnightsnack
+---
+# After completing a level, tapping Next Level loads the following intro card.
+# This flow uses the result card that appears when the exit is reached.
+- launchApp
+- tapOn: "Start"
+# Navigate to exit (deep-link simulation — replace with actual tap coords if needed)
+- assertVisible: "Next Level"
+- tapOn: "Next Level"
+- assertVisible: "Level 2"

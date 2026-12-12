@@ -1,0 +1,7 @@
+appId: com.aek20.midnightsnack
+---
+# Taps Restart in the header and verifies the intro card reappears for the same level.
+- launchApp
+- tapOn: "Start"
+- tapOn: "Restart"
+- assertVisible: "Level 1"

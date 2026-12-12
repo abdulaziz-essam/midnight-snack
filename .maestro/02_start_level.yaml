@@ -1,0 +1,9 @@
+appId: com.aek20.midnightsnack
+---
+# Taps the Start button on the intro card and confirms the HUD appears.
+- launchApp
+- assertVisible: "Level 1"
+- tapOn: "Start"
+- assertVisible:
+    id: "header"
+- assertNotVisible: "Start"
