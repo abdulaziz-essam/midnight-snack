@@ -46,5 +46,12 @@ export const useGameStore = create<GameStore>((set) => {
   };
 });
 
+/** On web, `?level=3` opens that level directly (handy for testing). Anything else starts at level 1. */
+const initialLevel = () => {
+  const search = (globalThis as { location?: { search?: string } }).location?.search;
+  const n = Number(new URLSearchParams(search ?? '').get('level'));
+  return Number.isInteger(n) && n >= 1 && n <= game.levelCount ? n - 1 : 0;
+};
+
 // Load the first level once the store is created.
-game.load(0);
+game.load(initialLevel());

@@ -3,6 +3,7 @@ import { PALETTE, SCREEN_FX } from '../constants/render';
 import type { Game } from '../game/Game';
 import type { Vec } from '../game/types';
 import { Animator } from './Animator';
+import { buildBossCone, drawBoss, drawBossCord, drawBossEye } from './boss';
 import { drawCookieGlints, drawCookies, drawDust, drawExit, drawParticles, drawPlayerPath } from './items';
 import { computeLayout, screenToWorld } from './layout';
 import { drawConeTints, drawDarkness, drawPostEffects } from './lighting';
@@ -83,17 +84,21 @@ export class Renderer {
     canvas.drawPicture(this.staticLayer.get(game, tileSize));
 
     const cones = game.guards.map((guard) => buildVisionCone(game, guard, tileSize));
+    const bossCone = buildBossCone(game, tileSize);
     drawExit(ctx);
+    drawBossCord(ctx);
     drawCookies(ctx);
     drawPlayerPath(ctx);
     game.guards.forEach((guard, i) => drawVacuum(ctx, guard, i));
+    drawBoss(ctx);
     drawRobot(ctx);
 
-    drawDarkness(ctx, cones);
-    drawConeTints(ctx, cones);
+    drawDarkness(ctx, cones, bossCone);
+    drawConeTints(ctx, cones, bossCone);
 
     drawCookieGlints(ctx);
     game.guards.forEach((guard, i) => drawVacuumEye(ctx, guard, i));
+    drawBossEye(ctx);
     drawRobotGlow(ctx);
     drawDust(ctx);
     drawParticles(ctx);

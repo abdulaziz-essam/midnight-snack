@@ -1,5 +1,5 @@
 import { BlendMode, Skia, type SkCanvas, type SkPath, type SkPicture } from '@shopify/react-native-skia';
-import { VIEW_RANGE } from '../constants/game';
+import { BOSS, VIEW_RANGE } from '../constants/game';
 import { CONE_TINT, LIGHTING, PALETTE } from '../constants/render';
 import type { Game } from '../game/Game';
 import type { Guard } from '../game/types';
@@ -16,7 +16,7 @@ const cutPaint = () => {
 };
 
 /** The night: a deep ink wash over the desk, cut away by lamp, pet-door light and vacuum beams. */
-export const drawDarkness = ({ canvas, tileSize, game, flicker, layout }: DrawContext, cones: SkPath[]) => {
+export const drawDarkness = ({ canvas, tileSize, game, flicker, layout }: DrawContext, cones: SkPath[], bossCone: SkPath | null = null) => {
   const { offsetX, offsetY, width, height } = layout;
   canvas.saveLayer();
   canvas.drawRect(rect(-offsetX - width * 0.3, -offsetY - height * 0.3, width * 1.6, height * 1.6), fill(PALETTE.night, LIGHTING.darkness));
@@ -32,6 +32,11 @@ export const drawDarkness = ({ canvas, tileSize, game, flicker, layout }: DrawCo
     canvas.drawPath(cones[i], cutter);
   });
 
+  if (bossCone && game.boss) {
+    cutter.setShader(radial(game.boss.x * tileSize, game.boss.y * tileSize, BOSS.range * tileSize, [['rgba(0,0,0,0.95)', 0], ['rgba(0,0,0,0.6)', 0.6], ['rgba(0,0,0,0)', 1]]));
+    canvas.drawPath(bossCone, cutter);
+  }
+
   if (game.exitOpen) {
     const r = tileSize * LIGHTING.exitGlowRadius;
     cutter.setShader(radial(game.exitPos.x * tileSize, game.exitPos.y * tileSize, r, [['rgba(0,0,0,0.9)', 0], ['rgba(0,0,0,0)', 1]]));
@@ -40,7 +45,15 @@ export const drawDarkness = ({ canvas, tileSize, game, flicker, layout }: DrawCo
   canvas.restore();
 };
 
-export const drawConeTints = ({ canvas, tileSize, game }: DrawContext, cones: SkPath[]) => {
+export const drawConeTints = ({ canvas, tileSize, game }: DrawContext, cones: SkPath[], bossCone: SkPath | null = null) => {
+  if (bossCone && game.boss) {
+    const rgb = game.boss.phase === 'sweep' ? CONE_TINT.patrol : CONE_TINT.chase;
+    const tint = Skia.Paint();
+    tint.setAntiAlias(true);
+    tint.setBlendMode(BlendMode.Plus);
+    tint.setShader(radial(game.boss.x * tileSize, game.boss.y * tileSize, BOSS.range * tileSize, [[`rgba(${rgb},0.3)`, 0], [`rgba(${rgb},0.1)`, 0.7], [`rgba(${rgb},0)`, 1]]));
+    canvas.drawPath(bossCone, tint);
+  }
   game.guards.forEach((guard: Guard, i) => {
     const rgb = CONE_TINT[guard.state];
     const tint = Skia.Paint();

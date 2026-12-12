@@ -107,6 +107,37 @@ export const SCENES: Record<string, Scene> = {
     vacuum(c, 70, 92, 30, false);
     robot(c, 175, 128, 1.1);
   },
+  laundry: (c) => {
+    backdrop(c, 61);
+    cut(c, rrectPts(40, 44, 70, 78, 6), '#c9d3d6', { T, seed: 62, lw: 1.8 });
+    layer(c, circlePts(75, 88, 22, 16), '#6b8fb0', { T, seed: 63, shade: true });
+    layer(c, circlePts(75, 88, 14, 12), '#b5d4f4', { T, seed: 64 });
+    layer(c, rectPts(48, 50, 24, 8), '#9c8f7a', { T, seed: 65 });
+    cut(c, rrectPts(170, 82, 56, 40, 6), '#d9b99b', { T, seed: 66, lw: 1.6 });
+    layer(c, rrectPts(178, 74, 18, 14, 4), '#b8362b', { T, seed: 67 });
+    layer(c, rrectPts(200, 76, 16, 12, 4), '#f4ead3', { T, seed: 68 });
+    vacuum(c, 255, 108, 16, false);
+  },
+  dining: (c) => {
+    backdrop(c, 71);
+    cut(c, rrectPts(60, 66, 180, 18, 4), '#a9795a', { T, seed: 72, lw: 1.8 });
+    layer(c, rectPts(72, 84, 10, 38), '#7a5536', { T, seed: 73 });
+    layer(c, rectPts(218, 84, 10, 38), '#7a5536', { T, seed: 74 });
+    cookie(c, 150, 58, 10);
+    cut(c, rrectPts(20, 80, 28, 42, 4), '#c9955f', { T, seed: 75, lw: 1.4 });
+    vacuum(c, 262, 106, 18, true);
+  },
+  cellar: (c) => {
+    backdrop(c, 81);
+    for (let i = 0; i < 5; i++) {
+      layer(c, rectPts(40 + i * 28, 40 + i * 14, 100 - i * 6, 14), i % 2 ? '#8a6a4a' : '#a9795a', { T, seed: 82 + i, shade: true });
+    }
+    c.drawCircle(220, 48, 14, fill('#ffe3a8', 0.45));
+    cut(c, circlePts(220, 48, 7, 10), '#ffe3a8', { T, seed: 90, shade: false, lw: 1.4 });
+    inkLine(c, 220, 20, 220, 41, 91, T, 0.05);
+    robot(c, 230, 128, 1.2);
+    vacuum(c, 150, 118, 14, true);
+  },
   door: (c) => {
     backdrop(c, 51);
     cut(c, rrectPts(110, 54, 80, 70, 8), '#7a5536', { T, seed: 52, lw: 1.8 });

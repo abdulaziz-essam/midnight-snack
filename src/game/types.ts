@@ -5,12 +5,14 @@ export interface Vec {
 
 export type Mode = 'intro' | 'play' | 'won' | 'lost';
 export type GuardState = 'patrol' | 'chase' | 'search';
-export type GameEvent = 'loaded' | 'started' | 'hud' | 'pickup' | 'unlocked' | 'spotted' | 'won' | 'lost';
+export type BossPhase = 'sweep' | 'windup' | 'charge' | 'stunned' | 'dead';
+export type GameEvent = 'unplugged' | 'loaded' | 'started' | 'hud' | 'pickup' | 'unlocked' | 'spotted' | 'won' | 'lost';
 
 export interface Level {
   name: string;
   map: string[];
   guards: [row: number, col: number][][];
+  boss?: [row: number, col: number];
 }
 
 export interface Actor extends Vec {
@@ -46,4 +48,14 @@ export interface Particle extends Vec {
   max: number;
   kind: 'star' | 'crumb' | 'text';
   rotation: number;
+}
+
+export interface Boss extends Actor {
+  phase: BossPhase;
+  timer: number;
+  sightTime: number;
+  chargeX: number;
+  chargeY: number;
+  travelled: number;
+  socket: Vec;
 }

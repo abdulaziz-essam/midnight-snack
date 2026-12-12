@@ -52,3 +52,20 @@ export const STARS = {
   max: 3,
   goodSpottedLimit: 2,
 } as const;
+
+export const BOSS = {
+  radius: 0.8,
+  touchRadius: 0.78,
+  range: 5.4,
+  halfAngle: 0.5,
+  sweepRate: 0.6,
+  speedUp: 0.5,
+  firstSweep: 5,
+  sweepDuration: 6.5,
+  windup: 1.1,
+  chargeSpeed: 5,
+  chargeMax: 8,
+  stunTime: 2.8,
+  sightLimit: 0.7,
+  plugRadius: 0.6,
+} as const;

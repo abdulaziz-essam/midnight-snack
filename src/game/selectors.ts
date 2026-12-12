@@ -10,6 +10,7 @@ export interface GameSnapshot {
   cookiesTotal: number;
   spotted: number;
   guardCount: number;
+  hasBoss: boolean;
   mode: Mode;
   playTime: number;
   stars: number;
@@ -23,6 +24,7 @@ export const selectSnapshot = (game: Game): GameSnapshot => ({
   cookiesTotal: game.cookies.length,
   spotted: game.spotted,
   guardCount: game.guards.length,
+  hasBoss: game.boss !== null,
   mode: game.mode,
   playTime: game.playTime,
   stars: game.stars,
@@ -44,4 +46,6 @@ export const selectResultSummary = (s: GameSnapshot) =>
   `${s.playTime.toFixed(1)} s · spotted ${s.spotted} time${s.spotted === 1 ? '' : 's'}`;
 
 export const selectLevelBriefing = (s: GameSnapshot) =>
-  `${s.cookiesTotal} cookies. ${s.guardCount} vacuums. Don’t let them see you.`;
+  s.hasBoss
+    ? `${s.cookiesTotal} cookies, then pull the plug at the wall. The Big Upright is awake.`
+    : `${s.cookiesTotal} cookies. ${s.guardCount} vacuums. Don’t let them see you.`;

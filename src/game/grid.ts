@@ -9,6 +9,7 @@ export const TILE = {
   cookie: 'C',
   hide: 'H',
   exit: 'E',
+  socket: 'S',
 } as const;
 
 export interface Grid {

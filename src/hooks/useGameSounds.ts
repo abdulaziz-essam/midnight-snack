@@ -14,6 +14,9 @@ const playEventSound = (event: GameEvent) => {
       playSound('pickup', VOLUME.pickup);
       playSound('unlock', VOLUME.unlock);
       break;
+    case 'unplugged':
+      playSound('unlock', VOLUME.unlock);
+      break;
     case 'spotted':
       playSound('spotted', VOLUME.spotted);
       break;
