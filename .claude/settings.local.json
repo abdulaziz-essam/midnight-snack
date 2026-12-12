@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(rm src/context/GameContext.tsx src/context/RenderContext.tsx)",
+      "Bash(rmdir src/context)"
+    ]
+  }
+}

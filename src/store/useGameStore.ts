@@ -1,0 +1,50 @@
+import { create } from 'zustand';
+import { Game } from '../game/Game';
+import { selectSnapshot, type GameSnapshot } from '../game/selectors';
+
+interface GameStore {
+  game: Game;
+  snapshot: GameSnapshot;
+  /** Begin the current level after the intro card. */
+  start: () => void;
+  /** Load a level by index and show its intro card. */
+  loadLevel: (index: number) => void;
+  /** Reload the current level and start immediately (retry after caught). */
+  restart: () => void;
+}
+
+const game = new Game();
+
+/**
+ * Global game store — no Provider needed.
+ *
+ * Subscribe to only what you need so components don't re-render unnecessarily:
+ *   const snapshot = useGameStore((s) => s.snapshot);   // re-renders on snapshot changes only
+ *   const restart  = useGameStore((s) => s.restart);    // stable reference, never re-renders
+ */
+export const useGameStore = create<GameStore>((set) => {
+  /** Syncs the snapshot slice whenever the Game emits any event. */
+  const syncSnapshot = () => set({ snapshot: selectSnapshot(game) });
+  game.listen(syncSnapshot);
+
+  return {
+    game,
+    snapshot: selectSnapshot(game),
+
+    start() {
+      game.start();
+    },
+
+    loadLevel(index: number) {
+      game.load(index);
+    },
+
+    restart() {
+      game.load(game.levelIndex);
+      game.start();
+    },
+  };
+});
+
+// Load the first level once the store is created.
+game.load(0);

@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { useGameContext } from '../../context/GameContext';
 import {
   selectCookieLabel,
   selectLevelLabel,
   selectWasSpotted,
 } from '../../game/selectors';
+import { useGameStore } from '../../store/useGameStore';
 import { colors, fonts } from '../../theme';
 import { PaperPanel } from '../paper/PaperPanel';
 import { RestartButton } from './RestartButton';
@@ -12,10 +12,11 @@ import { Stat } from './Stat';
 
 /**
  * Persistent HUD bar: game title, level/cookie/spotted stats, and restart button.
- * Reads snapshot and restart callback from GameContext — no props needed.
+ * Subscribes only to snapshot and restart — rendering concerns stay out.
  */
 export function Header() {
-  const { snapshot, restart } = useGameContext();
+  const snapshot = useGameStore((s) => s.snapshot);
+  const restart = useGameStore((s) => s.restart);
 
   return (
     <PaperPanel style={styles.header} seed={21} inset={6} radius={5}>
