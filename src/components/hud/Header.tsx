@@ -1,21 +1,22 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { useGameContext } from '../../context/GameContext';
 import {
   selectCookieLabel,
   selectLevelLabel,
   selectWasSpotted,
-  type GameSnapshot,
 } from '../../game/selectors';
 import { colors, fonts } from '../../theme';
 import { PaperPanel } from '../paper/PaperPanel';
 import { RestartButton } from './RestartButton';
 import { Stat } from './Stat';
 
-type Props = {
-  snapshot: GameSnapshot;
-  onRestart: () => void;
-};
+/**
+ * Persistent HUD bar: game title, level/cookie/spotted stats, and restart button.
+ * Reads snapshot and restart callback from GameContext — no props needed.
+ */
+export function Header() {
+  const { snapshot, restart } = useGameContext();
 
-export function Header({ snapshot, onRestart }: Props) {
   return (
     <PaperPanel style={styles.header} seed={21} inset={6} radius={5}>
       <Text style={styles.title} accessibilityRole="header">Midnight Snack</Text>
@@ -23,7 +24,7 @@ export function Header({ snapshot, onRestart }: Props) {
         <Stat label="Level" value={selectLevelLabel(snapshot)} />
         <Stat label="Cookies" value={selectCookieLabel(snapshot)} />
         <Stat label="Spotted" value={String(snapshot.spotted)} danger={selectWasSpotted(snapshot)} />
-        <RestartButton onPress={onRestart} />
+        <RestartButton onPress={restart} />
       </View>
     </PaperPanel>
   );

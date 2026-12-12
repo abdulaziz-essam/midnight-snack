@@ -1,5 +1,10 @@
+import { GameErrorBoundary } from './components/game/GameErrorBoundary';
 import GameScreen from './screens/GameScreen';
 
 export function SkiaGate() {
-  return <GameScreen />;
+  return (
+    <GameErrorBoundary>
+      <GameScreen />
+    </GameErrorBoundary>
+  );
 }

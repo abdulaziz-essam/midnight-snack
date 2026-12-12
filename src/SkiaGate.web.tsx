@@ -1,18 +1,21 @@
 import { WithSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
 import { StyleSheet, Text, View } from 'react-native';
+import { GameErrorBoundary } from './components/game/GameErrorBoundary';
 import { colors, fonts } from './theme';
 
 export function SkiaGate() {
   return (
-    <WithSkiaWeb
-      opts={{ locateFile: (file: string) => `/${file}` }}
-      getComponent={() => import('./screens/GameScreen')}
-      fallback={
-        <View style={styles.loading}>
-          <Text style={styles.text}>Opening the diary…</Text>
-        </View>
-      }
-    />
+    <GameErrorBoundary>
+      <WithSkiaWeb
+        opts={{ locateFile: (file: string) => `/${file}` }}
+        getComponent={() => import('./screens/GameScreen')}
+        fallback={
+          <View style={styles.loading}>
+            <Text style={styles.text}>Opening the diary…</Text>
+          </View>
+        }
+      />
+    </GameErrorBoundary>
   );
 }
 
