@@ -3,20 +3,37 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/caveat": "^0.4.2",
+    "@expo-google-fonts/creepster": "^0.4.0",
+    "@expo-google-fonts/fredoka": "^0.4.1",
+    "@expo-google-fonts/special-elite": "^0.4.1",
+    "@expo/metro-runtime": "~58.0.18",
+    "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.1",
+    "expo-audio": "~58.0.12",
+    "expo-font": "~58.0.12",
     "expo-status-bar": "~58.0.5",
     "react": "19.3.0",
-    "react-native": "0.88.1"
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "~0.21.4"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "start": "node scripts/expo.cjs start",
+    "android": "node scripts/expo.cjs start --android",
+    "ios": "node scripts/expo.cjs start --ios",
+    "web": "node scripts/expo.cjs start --web",
+    "lint": "expo lint",
+    "postinstall": "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});fs.copyFileSync('node_modules/canvaskit-wasm/bin/full/canvaskit.wasm','public/canvaskit.wasm')\"",
+    "sfx": "node scripts/make-sfx.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }

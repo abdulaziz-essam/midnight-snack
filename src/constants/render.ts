@@ -1,0 +1,111 @@
+export const PALETTE = {
+  desk: '#5a3d28',
+  deskDark: '#3b2616',
+  deskGrain: 'rgba(30,16,8,0.35)',
+  sheet: '#f1e5c9',
+  ink: '#2b2621',
+  floorA: '#e6d3ad',
+  floorB: '#dcc79d',
+  seam: 'rgba(43,38,33,0.35)',
+  scratch: 'rgba(43,38,33,0.18)',
+  stain: 'rgba(120,70,40,0.28)',
+  shadow: 'rgba(30,18,8,0.38)',
+  woodTop: '#a9795a',
+  woodGrain: 'rgba(43,38,33,0.3)',
+  woodCrack: 'rgba(43,38,33,0.6)',
+  woodFront: '#7a5536',
+  handle: '#d9b99b',
+  edge: 'rgba(255,240,210,0.5)',
+  web: 'rgba(43,38,33,0.35)',
+  jarGlass: '#b9d3c9',
+  jarLiquid: '#6b8f5e',
+  jarLid: '#9c8f7a',
+  box: '#c9955f',
+  boxTop: '#d9a870',
+  tape: '#e8d6a8',
+  boxStain: 'rgba(80,40,10,0.25)',
+  doorFrame: '#7a5536',
+  doorPanel: '#4a3426',
+  doorLocked: '#9c8f7a',
+  doorOpen: '#d9b99b',
+  doorLight: '#fff2c0',
+  cookie: '#d09a55',
+  cookieHighlight: '#e4b778',
+  chip: '#4a2a14',
+  cookieGlow: '#ffcf8a',
+  glint: '#fff6e0',
+  vacuumBody: '#6d6875',
+  vacuumRing: '#9b95a3',
+  vacuumBrush: '#4a4652',
+  vacuumVent: '#2b2621',
+  eyePatrol: '#ff4a3a',
+  eyeChase: '#ff2a2a',
+  eyeSearch: '#ffa53a',
+  eyeCore: '#fff2e8',
+  robot: '#c9d3d6',
+  robotShade: '#9fb0b6',
+  robotLimb: '#7e8a96',
+  robotFoot: '#4a4f5a',
+  screen: '#26324a',
+  cyan: '#58f0ff',
+  spark: '#ffe3a8',
+  ring: '#9c2f25',
+  night: '#0e1020',
+} as const;
+
+export const CONE_TINT = {
+  patrol: '255,235,190',
+  search: '255,150,50',
+  chase: '255,30,30',
+} as const;
+
+export const LIGHTING = {
+  darkness: 0.42,
+  lampRadius: 2.6,
+  exitGlowRadius: 1.3,
+  threatRange: 3.5,
+  coneSteps: 30,
+  coneMarch: 0.06,
+} as const;
+
+export const FLICKER = {
+  chancePerSecond: 0.12,
+  minDuration: 0.25,
+  durationJitter: 0.5,
+  dimMin: 0.6,
+  dimJitter: 0.2,
+  steady: 0.97,
+  waver: 0.02,
+  waverSpeed: 3.2,
+  smoothing: 7,
+} as const;
+
+export const SCREEN_FX = {
+  spottedShake: 0.6,
+  spottedFlash: 0.7,
+  caughtShake: 0.9,
+  caughtFlash: 1,
+  flashFade: 1.1,
+  shakeAmount: 0.3,
+} as const;
+
+export const LAYOUT = {
+  padding: 24,
+  extraCols: 0.8,
+  extraRows: 1,
+  topNudge: 0.1,
+} as const;
+
+// Slower, softer motion than the original quick, snappy values.
+export const ANIM = {
+  walkRate: 8.5,
+  walkEase: 5,
+  turnEase: 9,
+  boardPop: 1.1,
+  entityStagger: 0.05,
+  doorSpring: 55,
+  doorDamp: 7,
+  cookieCollect: 0.55,
+  brushSpin: 7,
+  brushSpinChase: 11,
+} as const;

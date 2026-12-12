@@ -1,20 +1,18 @@
+import { Caveat_500Medium, Caveat_700Bold } from '@expo-google-fonts/caveat';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SkiaGate } from './src/SkiaGate';
+import { colors } from './src/theme';
 
 export default function App() {
+  const [fontsLoaded] = useFonts({ Caveat_500Medium, Caveat_700Bold });
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      {fontsLoaded ? <SkiaGate /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
