@@ -6,7 +6,7 @@ import type { Game } from '../game/Game';
 import { rayLength } from '../game/grid';
 import { TAU, toDegrees } from '../game/math';
 import { fill, glow, oval, rect } from './paint';
-import { circlePts, cut, ellipsePts, INK, inkLine, layer, rrectPts, sprite } from './pencil';
+import { circlePts, cut, domeShade, ellipsePts, INK, inkLine, layer, roundEdge, rrectPts, sprite } from './pencil';
 import type { DrawContext } from './types';
 
 export const buildBossCone = (game: Game, tileSize: number): SkPath | null => {
@@ -27,7 +27,7 @@ export const buildBossCone = (game: Game, tileSize: number): SkPath | null => {
 const bodyPiece = (tileSize: number) =>
   sprite(`boss|${tileSize.toFixed(1)}`, tileSize, (cv) => {
     const r = tileSize * BOSS.radius;
-    cut(cv, circlePts(0, 0, r, 22), '#9b95a3', { T: tileSize, seed: 91, lw: Math.max(1.5, tileSize * 0.05) });
+    cut(cv, circlePts(0, 0, r, 22), '#9b95a3', { T: tileSize, seed: 91, lw: Math.max(1.5, tileSize * 0.05), depth: 0, lit: false });
     layer(cv, circlePts(0, 0, r * 0.78, 20), '#6d6875', { T: tileSize, seed: 92, shade: true, hatchAngle: -0.6, lw: Math.max(1.4, tileSize * 0.04) });
     layer(cv, ellipsePts(-r * 0.3, -r * 0.35, r * 0.28, r * 0.1, 10), '#f4ead3', { T: tileSize, seed: 93 });
     layer(cv, rrectPts(-r * 0.2, -r * 0.1, r * 0.55, r * 0.2, r * 0.06), '#4a4652', { T: tileSize, seed: 94 });
@@ -36,6 +36,8 @@ const bodyPiece = (tileSize: number) =>
       cv.drawCircle(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, tileSize * 0.025, fill(PALETTE.vacuumVent));
     }
   });
+
+const domePiece = (tileSize: number) => sprite(`bossdome|${tileSize.toFixed(1)}`, tileSize, (cv) => domeShade(cv, tileSize * BOSS.radius));
 
 /** The socket on the wall, and the cord that runs to the Big Upright. */
 export const drawBossCord = ({ canvas, tileSize, game, anim }: DrawContext) => {
@@ -75,6 +77,7 @@ export const drawBoss = ({ canvas, tileSize, game, anim }: DrawContext) => {
   const shake = boss.phase === 'windup' ? Math.sin(anim.clock * 50) * tileSize * 0.025 : 0;
   const sag = boss.phase === 'dead' ? 0.94 : 1;
   oval(canvas, boss.x * tileSize + tileSize * 0.08, boss.y * tileSize + tileSize * 0.14, tileSize * BOSS.radius * pop, tileSize * BOSS.radius * 0.9 * pop, fill('#000000', 0.3));
+  roundEdge(canvas, boss.x * tileSize + shake, boss.y * tileSize, tileSize * BOSS.radius * pop * sag, Math.max(4, tileSize * 0.13) * pop);
   canvas.save();
   canvas.translate(boss.x * tileSize + shake, boss.y * tileSize);
   canvas.scale(pop * sag, pop * sag);
@@ -88,6 +91,11 @@ export const drawBoss = ({ canvas, tileSize, game, anim }: DrawContext) => {
     }
   }
   canvas.drawPicture(bodyPiece(tileSize));
+  canvas.restore();
+  canvas.save();
+  canvas.translate(boss.x * tileSize + shake, boss.y * tileSize);
+  canvas.scale(pop * sag, pop * sag);
+  canvas.drawPicture(domePiece(tileSize));
   canvas.restore();
 };
 

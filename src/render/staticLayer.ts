@@ -21,7 +21,7 @@ const drawSheet = (c: SkCanvas, grid: Grid, T: number) => {
   const pad = T * 0.32;
   const W = grid.cols * T, H = grid.rows * T;
   c.drawRect(rect(-pad + T * 0.1, -pad + T * 0.16, W + pad * 2, H + pad * 2), glow('#000000', T * 0.18, 0.4));
-  cut(c, rectPts(-pad, -pad, W + pad * 2, H + pad * 2), PALETTE.sheet, { T, seed: 9, shade: false, wobble: 0.03, lw: thin(T, 0.05) });
+  cut(c, rectPts(-pad, -pad, W + pad * 2, H + pad * 2), PALETTE.sheet, { T, seed: 9, shade: false, lit: false, wobble: 0.03, lw: thin(T, 0.05) });
 };
 
 const drawFloorTile = (c: SkCanvas, r: number, col: number, x: number, y: number, T: number) => {

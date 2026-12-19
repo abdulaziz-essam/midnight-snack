@@ -1,4 +1,4 @@
-import { ClipOp, Skia, type SkCanvas, type SkPath, type SkPicture } from '@shopify/react-native-skia';
+import { ClipOp, PaintStyle, Skia, TileMode, type SkCanvas, type SkPath, type SkPicture } from '@shopify/react-native-skia';
 import { fill, rect, stroke } from './paint';
 
 export const INK = '#2b2621';
@@ -6,6 +6,29 @@ export const CREAM = '#f4ead3';
 export const SHADE = 'rgba(43,38,33,0.22)';
 
 export type Pt = [number, number];
+
+type Rgb = [number, number, number];
+
+const parseColor = (c: string): Rgb | null => {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c.trim());
+  if (hex) {
+    const h = hex[1].length === 3 ? [...hex[1]].map((x) => x + x).join('') : hex[1];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  const rgb = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(c.trim());
+  return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
+};
+
+/** Mixes a colour towards `target` by `t` (0..1). Colours it cannot read are returned unchanged. */
+export const tint = (color: string, target: Rgb, t: number): string => {
+  const rgb = parseColor(color);
+  if (!rgb) return color;
+  const m = (i: number) => Math.round(rgb[i] + (target[i] - rgb[i]) * t);
+  return `rgb(${m(0)},${m(1)},${m(2)})`;
+};
+
+const WHITE: Rgb = [255, 255, 255];
+const DARK: Rgb = [38, 28, 20];
 
 // Deterministic pseudo random, so hand-drawn wobble never shivers between frames.
 export const rng = (seed: number) => {
@@ -85,6 +108,10 @@ export interface PieceOpts {
   hatchGap?: number;
   hatchAngle?: number;
   hatchColor?: string;
+  /** Paper thickness in pixels, drawn as a stacked edge below the piece. Default scales with `T`; 0 for flat. */
+  depth?: number;
+  /** Top-lit gradient and inner bevel. Default on for cut-outs with a border. */
+  lit?: boolean;
 }
 
 interface Box { x: number; y: number; w: number; h: number }
@@ -121,16 +148,102 @@ const outline = (c: SkCanvas, pts: Pt[], closed: boolean, seed: number, amp: num
   c.drawPath(smoothPath(jitter(pts, seed + 101, amp), closed), stroke(color, lw * 0.7, 0.55));
 };
 
-/** A cut-out piece: torn cream border, flat colour, pencil hatching, double hand-drawn ink outline. */
+const EDGE = '#d6c8a6';
+
+/** Vertical light-to-dark gradient paint for a piece, so the light always falls from above (flips cleanly). */
+const litPaint = (color: string, box: Box) => {
+  const p = Skia.Paint();
+  p.setAntiAlias(true);
+  p.setStyle(PaintStyle.Fill);
+  p.setShader(
+    Skia.Shader.MakeLinearGradient(
+      { x: 0, y: box.y },
+      { x: 0, y: box.y + box.h },
+      [Skia.Color(tint(color, WHITE, 0.28)), Skia.Color(color), Skia.Color(tint(color, DARK, 0.34))],
+      [0, 0.5, 1],
+      TileMode.Clamp,
+    ),
+  );
+  return p;
+};
+
+/**
+ * A cut-out piece: torn cream border, flat colour, pencil hatching, double hand-drawn ink outline,
+ * now with real paper thickness: a stacked edge, a contact shadow, top light and an inner bevel.
+ */
 export const cut = (c: SkCanvas, pts: Pt[], color: string, o: PieceOpts) => {
   const seed = o.seed ?? 3;
   const amp = (o.wobble ?? 0.014) * o.T;
   const lw = o.lw ?? Math.max(1, o.T * 0.035);
+  const bordered = o.border !== false;
+  const depth = o.depth ?? (bordered ? Math.max(2, o.T * 0.085) : 0);
+  const lit = o.lit ?? bordered;
+  const box = boundsOf(pts);
   const body = smoothPath(jitter(pts, seed, amp), true);
-  if (o.border !== false) c.drawPath(smoothPath(jitter(pts, seed + 7, amp * 1.6), true), stroke(CREAM, lw * 3.4));
-  c.drawPath(body, fill(color));
-  if (o.shade !== false) hatch(c, body, boundsOf(pts), o.hatchGap ?? Math.max(3, o.T * 0.1), lw * 0.45, o.hatchColor ?? SHADE, seed, o.hatchAngle);
+  const rim = bordered ? smoothPath(jitter(pts, seed + 7, amp * 1.6), true) : body;
+  if (depth > 0) {
+    // soft contact shadow on whatever lies underneath
+    c.save();
+    c.translate(depth * 0.5, depth * 1.7);
+    c.drawPath(rim, stroke('#000000', lw * 3.4, 0.16));
+    c.drawPath(body, fill('#000000', 0.16));
+    c.restore();
+    // paper thickness: the piece stacked downwards, cream edge showing
+    for (let k = depth; k >= 1; k -= 1) {
+      c.save();
+      c.translate(0, k);
+      c.drawPath(rim, stroke(EDGE, lw * 3.4));
+      c.drawPath(body, fill(EDGE));
+      c.restore();
+    }
+    c.save();
+    c.translate(0, depth);
+    c.drawPath(rim, stroke(INK, lw * 0.7, 0.45));
+    c.restore();
+  }
+  if (bordered) c.drawPath(rim, stroke(CREAM, lw * 3.4));
+  c.drawPath(body, lit ? litPaint(color, box) : fill(color));
+  if (o.shade !== false) hatch(c, body, box, o.hatchGap ?? Math.max(3, o.T * 0.1), lw * 0.45, o.hatchColor ?? SHADE, seed, o.hatchAngle);
+  if (lit) {
+    const b = Math.max(1.2, lw * 1.8);
+    c.save();
+    c.clipPath(body, ClipOp.Intersect, true);
+    c.save();
+    c.translate(0, b);
+    c.drawPath(body, stroke('#ffffff', b * 1.6, 0.32));
+    c.restore();
+    c.save();
+    c.translate(0, -b);
+    c.drawPath(body, stroke('#000000', b * 1.6, 0.2));
+    c.restore();
+    c.restore();
+  }
   outline(c, pts, true, seed + 13, amp, lw);
+};
+
+/**
+ * Domed shading for a round, rotating object: draw it upright after the rotated body so the light stays overhead.
+ */
+export const domeShade = (c: SkCanvas, r: number) => {
+  const p = Skia.Paint();
+  p.setAntiAlias(true);
+  p.setShader(
+    Skia.Shader.MakeRadialGradient(
+      { x: -r * 0.28, y: -r * 0.4 },
+      r * 1.6,
+      [Skia.Color('rgba(255,255,255,0.5)'), Skia.Color('rgba(255,255,255,0)'), Skia.Color('rgba(0,0,0,0)'), Skia.Color('rgba(20,10,0,0.5)')],
+      [0, 0.4, 0.62, 1],
+      TileMode.Clamp,
+    ),
+  );
+  c.drawCircle(0, 0, r, p);
+};
+
+/** Paper thickness for a round, rotating object, drawn in world space so the edge always sits below. */
+export const roundEdge = (c: SkCanvas, x: number, y: number, r: number, depth: number) => {
+  c.drawCircle(x + depth * 0.5, y + depth * 1.7 + r * 0.04, r + depth * 0.3, fill('#000000', 0.16));
+  for (let k = depth; k >= 1; k -= 1) c.drawCircle(x, y + k, r, fill(EDGE));
+  c.drawCircle(x, y + depth, r, stroke(INK, 1, 0.45));
 };
 
 /** A piece laid on another: colour and outline, no paper border. */

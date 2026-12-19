@@ -1,10 +1,13 @@
 import { create } from 'zustand';
 import { Game } from '../game/Game';
+import { isUnlocked, loadProgress, saveProgress, unlockedAfterWin } from '../game/progress';
 import { selectSnapshot, type GameSnapshot } from '../game/selectors';
 
 interface GameStore {
   game: Game;
   snapshot: GameSnapshot;
+  /** Highest level index the player may open. */
+  unlocked: number;
   /** Begin the current level after the intro card. */
   start: () => void;
   /** Load a level by index and show its intro card. */
@@ -22,20 +25,27 @@ const game = new Game();
  *   const snapshot = useGameStore((s) => s.snapshot);   // re-renders on snapshot changes only
  *   const restart  = useGameStore((s) => s.restart);    // stable reference, never re-renders
  */
-export const useGameStore = create<GameStore>((set) => {
+export const useGameStore = create<GameStore>((set, get) => {
   /** Syncs the snapshot slice whenever the Game emits any event. */
-  const syncSnapshot = () => set({ snapshot: selectSnapshot(game) });
+  const syncSnapshot = () => {
+    const snapshot = selectSnapshot(game);
+    const next = snapshot.mode === 'won' ? unlockedAfterWin(get().unlocked, snapshot.levelIndex, game.levelCount) : get().unlocked;
+    if (next !== get().unlocked) saveProgress(next);
+    set({ snapshot, unlocked: next });
+  };
   game.listen(syncSnapshot);
 
   return {
     game,
     snapshot: selectSnapshot(game),
+    unlocked: loadProgress(game.levelCount),
 
     start() {
       game.start();
     },
 
     loadLevel(index: number) {
+      if (!isUnlocked(index, get().unlocked)) return;
       game.load(index);
     },
 
@@ -54,4 +64,6 @@ const initialLevel = () => {
 };
 
 // Load the first level once the store is created.
-game.load(initialLevel());
+const first = initialLevel();
+if (first > useGameStore.getState().unlocked) useGameStore.setState({ unlocked: first });
+game.load(first);

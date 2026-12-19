@@ -161,3 +161,24 @@ export const scenePicture = (name: string): SkPicture => {
   }
   return pic;
 };
+
+/** Small separate cut-outs the splash screen moves around on its own. */
+export type Piece = { picture: SkPicture; w: number; h: number };
+
+const piece = (w: number, h: number, draw: (c: SkCanvas) => void): Piece => {
+  const rec = Skia.PictureRecorder();
+  const c = rec.beginRecording(rect(0, 0, w, h));
+  draw(c);
+  return { picture: rec.finishRecordingAsPicture(), w, h };
+};
+
+let pieces: { robot: Piece; cookie: Piece; vacuum: Piece } | null = null;
+
+export const splashPieces = () => {
+  pieces ??= {
+    robot: piece(44, 76, (c) => robot(c, 22, 70, 1.4)),
+    cookie: piece(40, 40, (c) => cookie(c, 20, 20, 15)),
+    vacuum: piece(136, 70, (c) => vacuum(c, 108, 35, 24, true)),
+  };
+  return pieces;
+};

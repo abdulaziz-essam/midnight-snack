@@ -6,7 +6,7 @@ import { rayLength } from '../game/grid';
 import { TAU, toDegrees } from '../game/math';
 import type { Guard } from '../game/types';
 import { fill, glow, oval } from './paint';
-import { circlePts, cut, ellipsePts, inkLine, layer, sprite } from './pencil';
+import { circlePts, cut, domeShade, ellipsePts, inkLine, layer, roundEdge, sprite } from './pencil';
 import type { DrawContext } from './types';
 
 export const buildVisionCone = (game: Game, guard: Guard, tileSize: number): SkPath => {
@@ -29,7 +29,7 @@ const eyeColor = (guard: Guard) => {
 
 const bodyPiece = (tileSize: number) =>
   sprite(`vac|${tileSize.toFixed(1)}`, tileSize, (cv) => {
-    cut(cv, circlePts(0, 0, tileSize * 0.36, 18), PALETTE.vacuumRing, { T: tileSize, seed: 41, lw: Math.max(1, tileSize * 0.04) });
+    cut(cv, circlePts(0, 0, tileSize * 0.36, 18), PALETTE.vacuumRing, { T: tileSize, seed: 41, lw: Math.max(1, tileSize * 0.04), depth: 0, lit: false });
     layer(cv, circlePts(0, 0, tileSize * 0.28, 16), PALETTE.vacuumBody, { T: tileSize, seed: 42, shade: true, hatchAngle: -0.6 });
     layer(cv, ellipsePts(-tileSize * 0.1, -tileSize * 0.09, tileSize * 0.1, tileSize * 0.045, 8), '#f4ead3', { T: tileSize, seed: 43 });
     for (let i = 0; i < 6; i++) {
@@ -38,6 +38,8 @@ const bodyPiece = (tileSize: number) =>
     }
   });
 
+const domePiece = (tileSize: number) => sprite(`vacdome|${tileSize.toFixed(1)}`, tileSize, (cv) => domeShade(cv, tileSize * 0.36));
+
 export const drawVacuum = ({ canvas, tileSize, game, anim }: DrawContext, guard: Guard, index: number) => {
   const s = Math.max(0.001, anim.pop(2 + index));
   // Soft rumble while chasing instead of random jitter.
@@ -45,6 +47,7 @@ export const drawVacuum = ({ canvas, tileSize, game, anim }: DrawContext, guard:
   const bob = Math.sin(anim.clock * 1.6 + index * 1.7) * tileSize * 0.008;
   const x = guard.x * tileSize + rumble, y = guard.y * tileSize + bob;
   oval(canvas, x + tileSize * 0.05, y + tileSize * 0.08, tileSize * 0.38 * s, tileSize * 0.34 * s, fill('#000000', 0.3));
+  roundEdge(canvas, x, y, tileSize * 0.36 * s, Math.max(3, tileSize * 0.095) * s);
   canvas.save();
   canvas.translate(x, y);
   canvas.scale(s, s);
@@ -57,6 +60,11 @@ export const drawVacuum = ({ canvas, tileSize, game, anim }: DrawContext, guard:
     }
   }
   canvas.drawPicture(bodyPiece(tileSize));
+  canvas.restore();
+  canvas.save();
+  canvas.translate(x, y);
+  canvas.scale(s, s);
+  canvas.drawPicture(domePiece(tileSize));
   canvas.restore();
 };
 
