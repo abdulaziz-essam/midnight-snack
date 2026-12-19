@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useGameStore } from '../../store/useGameStore';
+import { useNavStore } from '../../store/useNavStore';
 import { CaughtCard } from './CaughtCard';
 import { EscapedCard } from './EscapedCard';
 import { storyFor } from '../../story/pages';
@@ -17,13 +17,14 @@ export function GameOverlay() {
   const start = useGameStore((s) => s.start);
   const restart = useGameStore((s) => s.restart);
   const loadLevel = useGameStore((s) => s.loadLevel);
-  const [seen, setSeen] = useState<number[]>([]);
+  const seen = useNavStore((s) => s.seenStories);
+  const markStorySeen = useNavStore((s) => s.markStorySeen);
 
   switch (snapshot.mode) {
     case 'intro': {
       const pages = storyFor(snapshot.levelIndex, snapshot.levelCount);
       if (pages && !seen.includes(snapshot.levelIndex)) {
-        return <StoryCard pages={pages} onDone={() => setSeen((list) => [...list, snapshot.levelIndex])} />;
+        return <StoryCard pages={pages} onDone={() => markStorySeen(snapshot.levelIndex)} />;
       }
       return <IntroCard snapshot={snapshot} onStart={start} />;
     }

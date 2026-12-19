@@ -1,6 +1,6 @@
-import { BODY_RADIUS, LINE_OF_SIGHT_STEP } from '../constants/game';
+import { BODY_RADIUS, LINE_OF_SIGHT_STEP } from '../../constants/game';
 import { dist, tileCenter } from './math';
-import type { Vec } from './types';
+import type { Vec } from '../types';
 
 export const TILE = {
   wall: '#',

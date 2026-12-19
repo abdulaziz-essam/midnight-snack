@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { angleDiff, dist, hash, TAU, tileCenter, toDegrees, turnTo } from '../game/math';
+import { angleDiff, dist, hash, TAU, tileCenter, toDegrees, turnTo } from '../game/world/math';
 
 describe('dist', () => {
   it('returns 0 when both points are identical', () => {

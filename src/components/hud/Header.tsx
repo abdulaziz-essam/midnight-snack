@@ -3,7 +3,7 @@ import {
   selectCookieLabel,
   selectLevelLabel,
   selectWasSpotted,
-} from '../../game/selectors';
+} from '../../game/engine/selectors';
 import { useGameStore } from '../../store/useGameStore';
 import { colors, fonts } from '../../theme';
 import { PaperPanel } from '../paper/PaperPanel';

@@ -1,6 +1,6 @@
-import { PARTICLES } from '../constants/game';
-import { TAU } from './math';
-import type { Particle, Vec } from './types';
+import { PARTICLES } from '../../constants/game';
+import { TAU } from '../world/math';
+import type { Particle, Vec } from '../types';
 
 export const createBurst = (at: Vec): Particle[] => {
   const sparks: Particle[] = Array.from({ length: PARTICLES.burstCount }, (_, i) => {

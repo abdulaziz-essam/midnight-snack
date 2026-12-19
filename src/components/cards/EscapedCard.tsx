@@ -3,7 +3,7 @@ import {
   selectIsLastLevel,
   selectResultSummary,
   type GameSnapshot,
-} from '../../game/selectors';
+} from '../../game/engine/selectors';
 import { colors } from '../../theme';
 import { useEntrance } from '../paper/useSpring';
 import { Card } from './Card';

@@ -1,6 +1,6 @@
-import { TURN_RATE } from '../constants/game';
+import { TURN_RATE } from '../../constants/game';
 import { turnTo } from './math';
-import type { Actor, Vec } from './types';
+import type { Actor, Vec } from '../types';
 
 export const followRoute = (actor: Actor, route: Vec[], speed: number, dt: number) => {
   let step = speed * dt;

@@ -6,11 +6,11 @@ import {
   TOUCH_SIGHT_RANGE,
   VIEW_HALF_ANGLE,
   VIEW_RANGE,
-} from '../constants/game';
-import { findPath, hasLineOfSight, type Grid } from './grid';
-import { angleDiff, dist, turnTo } from './math';
-import { followRoute } from './movement';
-import type { Guard, Vec } from './types';
+} from '../../constants/game';
+import { findPath, hasLineOfSight, type Grid } from '../world/grid';
+import { angleDiff, dist, turnTo } from '../world/math';
+import { followRoute } from '../world/movement';
+import type { Guard, Vec } from '../types';
 
 export interface GuardWorld {
   grid: Grid;

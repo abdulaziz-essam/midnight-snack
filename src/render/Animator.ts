@@ -1,5 +1,5 @@
 import { ANIM } from '../constants/render';
-import type { Game } from '../game/Game';
+import type { Game } from '../game/engine/Game';
 import { springPop } from './pencil';
 
 const approach = (v: number, target: number, rate: number, dt: number) => v + (target - v) * (1 - Math.exp(-rate * dt));

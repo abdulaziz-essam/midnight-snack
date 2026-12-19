@@ -11,7 +11,7 @@ import {
   smoothPath,
   tileAt,
   TILE,
-} from '../game/grid';
+} from '../game/world/grid';
 
 // A small open room: 5×5 with walls only on the border.
 const OPEN_MAP = [

@@ -1,7 +1,7 @@
 import { BlendMode, Skia, type SkCanvas, type SkPath, type SkPicture } from '@shopify/react-native-skia';
 import { BOSS, VIEW_RANGE } from '../constants/game';
 import { CONE_TINT, LIGHTING, PALETTE } from '../constants/render';
-import type { Game } from '../game/Game';
+import type { Game } from '../game/engine/Game';
 import type { Guard } from '../game/types';
 import { fill, radial, rect } from './paint';
 import { grainPicture } from './pencil';

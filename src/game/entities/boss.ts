@@ -1,7 +1,7 @@
-import { BOSS } from '../constants/game';
-import { hasLineOfSight, isWall, tileAt, TILE, type Grid } from './grid';
-import { angleDiff, dist, turnTo } from './math';
-import type { Boss, Vec } from './types';
+import { BOSS } from '../../constants/game';
+import { hasLineOfSight, isWall, tileAt, TILE, type Grid } from '../world/grid';
+import { angleDiff, dist, turnTo } from '../world/math';
+import type { Boss, Vec } from '../types';
 
 export interface BossWorld {
   grid: Grid;

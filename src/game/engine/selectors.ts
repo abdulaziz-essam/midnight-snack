@@ -1,6 +1,6 @@
-import { STARS } from '../constants/game';
+import { STARS } from '../../constants/game';
 import type { Game } from './Game';
-import type { Mode } from './types';
+import type { Mode } from '../types';
 
 export interface GameSnapshot {
   levelIndex: number;

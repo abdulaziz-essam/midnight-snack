@@ -14,7 +14,7 @@ export default defineConfig({
         'src/constants/**',
       ],
       exclude: [
-        'src/game/levels.ts', // pure data, nothing to cover
+        'src/game/data/**', // pure data, nothing to cover
       ],
       reporter: ['text', 'html'],
       thresholds: {

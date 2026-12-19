@@ -1,9 +1,9 @@
-import { createGrid, TILE, type Grid } from './grid';
-import { createBoss } from './boss';
-import { createGuard } from './guards';
-import { tileCenter } from './math';
-import { createPlayer } from './player';
-import type { Boss, Cookie, Guard, Level, Player, Vec } from './types';
+import { createGrid, TILE, type Grid } from '../world/grid';
+import { createBoss } from '../entities/boss';
+import { createGuard } from '../entities/guards';
+import { tileCenter } from '../world/math';
+import { createPlayer } from '../entities/player';
+import type { Boss, Cookie, Guard, Level, Player, Vec } from '../types';
 
 export interface LevelState {
   grid: Grid;

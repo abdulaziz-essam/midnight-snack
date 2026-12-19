@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { initSounds, playSound, releaseSounds } from '../audio/sfx';
 import { CREAK, FOOTSTEP_INTERVAL, HEARTBEAT, VOLUME } from '../constants/audio';
-import type { Game } from '../game/Game';
+import type { Game } from '../game/engine/Game';
 import type { GameEvent } from '../game/types';
 import { useGameEvent } from './useGameEvent';
 

@@ -1,7 +1,7 @@
 import type { SkPicture } from '@shopify/react-native-skia';
 import { useEffect, useRef, useState } from 'react';
 import { MAX_FRAME_DT } from '../constants/game';
-import type { Game } from '../game/Game';
+import type { Game } from '../game/engine/Game';
 import type { Renderer } from '../render/Renderer';
 import type { Size } from './useLayoutSize';
 

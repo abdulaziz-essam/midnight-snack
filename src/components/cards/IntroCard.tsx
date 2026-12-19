@@ -1,4 +1,4 @@
-import { selectIsFirstLevel, selectLevelBriefing, type GameSnapshot } from '../../game/selectors';
+import { selectIsFirstLevel, selectLevelBriefing, type GameSnapshot } from '../../game/engine/selectors';
 import { Card } from './Card';
 import { CardText } from './CardText';
 

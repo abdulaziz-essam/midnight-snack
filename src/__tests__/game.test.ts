@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Game } from '../game/Game';
+import { Game } from '../game/engine/Game';
 import type { GameEvent } from '../game/types';
 
 describe('Game — initial state after load()', () => {

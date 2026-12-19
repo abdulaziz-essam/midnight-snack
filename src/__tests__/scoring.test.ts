@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STARS } from '../constants/game';
-import { starsForSpotted } from '../game/scoring';
+import { starsForSpotted } from '../game/rules/scoring';
 
 describe('starsForSpotted', () => {
   it('awards the maximum 3 stars when the player was never spotted', () => {

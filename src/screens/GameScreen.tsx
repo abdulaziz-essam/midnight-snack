@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CardButton } from '../components/cards/CardButton';
@@ -7,18 +7,12 @@ import { GameView } from '../components/game/GameView';
 import { Header } from '../components/hud/Header';
 import { useGameSounds } from '../hooks/useGameSounds';
 import { useGameStore } from '../store/useGameStore';
+import { useNavStore } from '../store/useNavStore';
+import { useProgressStore } from '../store/useProgressStore';
 import { useRenderStore } from '../store/useRenderStore';
 import { colors } from '../theme';
 import { LogoScreen } from './LogoScreen';
 import { LevelsScreen } from './LevelsScreen';
-
-type ScreenView = 'logo' | 'menu' | 'game';
-
-/** On web, `?level=N` goes straight into the game (handy for testing); otherwise the logo, then the menu (title and levels), come first. */
-const firstView = (): ScreenView => {
-  const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-  return new URLSearchParams(search).has('level') ? 'game' : 'logo';
-};
 
 /**
  * Root screen. Wires the sound tick into the render store then renders
@@ -26,25 +20,27 @@ const firstView = (): ScreenView => {
  */
 export default function GameScreen() {
   const game = useGameStore((s) => s.game);
-  const unlocked = useGameStore((s) => s.unlocked);
+  const unlocked = useProgressStore((s) => s.unlocked);
+  const view = useNavStore((s) => s.view);
+  const goMenu = useNavStore((s) => s.goMenu);
+  const goGame = useNavStore((s) => s.goGame);
   const loadLevel = useGameStore((s) => s.loadLevel);
   const setOnTick = useRenderStore((s) => s.setOnTick);
   const tickSounds = useGameSounds(game);
-  const [view, setView] = useState<ScreenView>(firstView);
 
   // Push the sound tick function into the render store once it's ready.
   useEffect(() => {
     setOnTick(tickSounds);
   }, [setOnTick, tickSounds]);
 
-  if (view === 'logo') return <LogoScreen onDone={() => setView('menu')} />;
+  if (view === 'logo') return <LogoScreen onDone={() => goMenu()} />;
   if (view === 'menu') {
     return (
       <LevelsScreen
         unlocked={unlocked}
         onPick={(i) => {
           loadLevel(i);
-          setView('game');
+          goGame();
         }}
       />
     );
@@ -58,7 +54,7 @@ export default function GameScreen() {
         <GameOverlay />
       </View>
       <View style={styles.bar}>
-        <CardButton label="Menu" onPress={() => setView('menu')} ghost />
+        <CardButton label="Menu" onPress={() => goMenu()} ghost />
       </View>
     </SafeAreaView>
   );

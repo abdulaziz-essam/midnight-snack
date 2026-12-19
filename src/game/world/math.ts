@@ -1,4 +1,4 @@
-import type { Vec } from './types';
+import type { Vec } from '../types';
 
 export const TAU = Math.PI * 2;
 

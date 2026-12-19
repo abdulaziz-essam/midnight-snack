@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PARTICLES } from '../constants/game';
-import { createBurst, stepParticles } from '../game/particles';
+import { createBurst, stepParticles } from '../game/entities/particles';
 
 describe('createBurst', () => {
   const origin = { x: 3, y: 4 };

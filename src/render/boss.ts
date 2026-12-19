@@ -1,10 +1,10 @@
 import { Skia, type SkPath } from '@shopify/react-native-skia';
 import { BOSS } from '../constants/game';
 import { LIGHTING, PALETTE } from '../constants/render';
-import { bossBeamOn } from '../game/boss';
-import type { Game } from '../game/Game';
-import { rayLength } from '../game/grid';
-import { TAU, toDegrees } from '../game/math';
+import { bossBeamOn } from '../game/entities/boss';
+import type { Game } from '../game/engine/Game';
+import { rayLength } from '../game/world/grid';
+import { TAU, toDegrees } from '../game/world/math';
 import { fill, glow, oval, rect } from './paint';
 import { circlePts, cut, domeShade, ellipsePts, INK, inkLine, layer, roundEdge, rrectPts, sprite } from './pencil';
 import type { DrawContext } from './types';

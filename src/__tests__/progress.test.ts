@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isUnlocked, levelStatus, parseProgress, unlockedAfterWin } from '../game/progress';
+import { isUnlocked, levelStatus, parseProgress, unlockedAfterWin } from '../game/rules/progress';
 
 describe('unlockedAfterWin', () => {
   it('opens the next level after winning the newest one', () => {

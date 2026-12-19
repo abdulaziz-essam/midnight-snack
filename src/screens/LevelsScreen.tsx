@@ -2,8 +2,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TitleLetters } from '../components/splash/TitleLetters';
 import { PaperPanel } from '../components/paper/PaperPanel';
-import { levelStatus } from '../game/progress';
-import { LEVELS } from '../game/levels';
+import { levelStatus } from '../game/rules/progress';
+import { LEVELS } from '../game/data/levels';
 import { colors, fonts } from '../theme';
 
 type Props = {

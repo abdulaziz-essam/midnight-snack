@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react';
 import type { GestureResponderEvent, ViewProps } from 'react-native';
 import { INPUT } from '../constants/game';
-import type { Game } from '../game/Game';
-import { dist } from '../game/math';
+import type { Game } from '../game/engine/Game';
+import { dist } from '../game/world/math';
 import type { Vec } from '../game/types';
 import type { Renderer } from '../render/Renderer';
 

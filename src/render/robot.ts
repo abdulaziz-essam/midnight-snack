@@ -1,6 +1,6 @@
 import { Skia } from '@shopify/react-native-skia';
 import { PALETTE } from '../constants/render';
-import type { Game } from '../game/Game';
+import type { Game } from '../game/engine/Game';
 import { fill, glow, oval, rect, rrect, stroke } from './paint';
 import { cut, inkLine, layer, rrectPts, sprite } from './pencil';
 import type { DrawContext } from './types';

@@ -1,15 +1,15 @@
-import { BOSS, EXIT_RADIUS, HAPPY_DURATION, INPUT, PICKUP_RADIUS, PLAYER_SPEED } from '../constants/game';
-import { createGrid, isWall, TILE, tileAt, type Grid } from './grid';
-import { stepBoss } from './boss';
-import { stepGuard } from './guards';
+import { BOSS, EXIT_RADIUS, HAPPY_DURATION, INPUT, PICKUP_RADIUS, PLAYER_SPEED } from '../../constants/game';
+import { createGrid, isWall, TILE, tileAt, type Grid } from '../world/grid';
+import { stepBoss } from '../entities/boss';
+import { stepGuard } from '../entities/guards';
 import { buildLevel } from './level';
-import { LEVELS } from './levels';
-import { dist } from './math';
-import { followRoute } from './movement';
-import { createBurst, stepParticles } from './particles';
-import { appendPathPoint, createPlayer, routeTo } from './player';
-import { starsForSpotted } from './scoring';
-import type { Boss, Cookie, GameEvent, Guard, Level, Mode, Particle, Player, Vec } from './types';
+import { LEVELS } from '../data/levels';
+import { dist } from '../world/math';
+import { followRoute } from '../world/movement';
+import { createBurst, stepParticles } from '../entities/particles';
+import { appendPathPoint, createPlayer, routeTo } from '../entities/player';
+import { starsForSpotted } from '../rules/scoring';
+import type { Boss, Cookie, GameEvent, Guard, Level, Mode, Particle, Player, Vec } from '../types';
 
 type Listener = (event: GameEvent) => void;
 

@@ -1,9 +1,9 @@
 import { Skia, type SkPath } from '@shopify/react-native-skia';
 import { VIEW_HALF_ANGLE, VIEW_RANGE } from '../constants/game';
 import { LIGHTING, PALETTE } from '../constants/render';
-import type { Game } from '../game/Game';
-import { rayLength } from '../game/grid';
-import { TAU, toDegrees } from '../game/math';
+import type { Game } from '../game/engine/Game';
+import { rayLength } from '../game/world/grid';
+import { TAU, toDegrees } from '../game/world/math';
 import type { Guard } from '../game/types';
 import { fill, glow, oval } from './paint';
 import { circlePts, cut, domeShade, ellipsePts, inkLine, layer, roundEdge, sprite } from './pencil';

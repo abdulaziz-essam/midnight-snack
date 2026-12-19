@@ -10,7 +10,7 @@ import {
   selectStarsText,
   selectWasSpotted,
   type GameSnapshot,
-} from '../game/selectors';
+} from '../game/engine/selectors';
 
 function snapshot(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
   return {

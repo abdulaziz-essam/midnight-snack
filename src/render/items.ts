@@ -1,6 +1,6 @@
 import { Skia } from '@shopify/react-native-skia';
 import { PALETTE } from '../constants/render';
-import { hash, TAU } from '../game/math';
+import { hash, TAU } from '../game/world/math';
 import { fill, glow, oval, rect, stroke, thin } from './paint';
 import { circlePts, cut, ellipsePts, INK, inkLine, layer, rrectPts, sprite } from './pencil';
 import type { DrawContext } from './types';

@@ -1,6 +1,6 @@
 import { Skia, type SkPicture } from '@shopify/react-native-skia';
 import { PALETTE, SCREEN_FX } from '../constants/render';
-import type { Game } from '../game/Game';
+import type { Game } from '../game/engine/Game';
 import type { Vec } from '../game/types';
 import { Animator } from './Animator';
 import { buildBossCone, drawBoss, drawBossCord, drawBossEye } from './boss';

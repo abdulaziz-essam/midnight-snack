@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { followRoute } from '../game/movement';
+import { followRoute } from '../game/world/movement';
 import type { Actor, Vec } from '../game/types';
 
 function makeActor(x: number, y: number): Actor {

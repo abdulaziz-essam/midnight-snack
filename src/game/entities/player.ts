@@ -1,7 +1,7 @@
-import { PATH, PLAYER_START_ANGLE } from '../constants/game';
-import { canWalkStraight, findPath, isWalkable, nearestOpen, smoothPath, type Grid } from './grid';
-import { dist } from './math';
-import type { Player, Vec } from './types';
+import { PATH, PLAYER_START_ANGLE } from '../../constants/game';
+import { canWalkStraight, findPath, isWalkable, nearestOpen, smoothPath, type Grid } from '../world/grid';
+import { dist } from '../world/math';
+import type { Player, Vec } from '../types';
 
 export const createPlayer = (at: Vec): Player => ({ ...at, angle: PLAYER_START_ANGLE, facingX: 1, path: [] });
 

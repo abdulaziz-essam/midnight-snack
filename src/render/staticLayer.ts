@@ -1,8 +1,8 @@
 import { Skia, type SkCanvas, type SkPicture } from '@shopify/react-native-skia';
 import { PALETTE } from '../constants/render';
-import type { Game } from '../game/Game';
-import { isWallCell, TILE, type Grid } from '../game/grid';
-import { hash } from '../game/math';
+import type { Game } from '../game/engine/Game';
+import { isWallCell, TILE, type Grid } from '../game/world/grid';
+import { hash } from '../game/world/math';
 import { fill, glow, rect, stroke, thin } from './paint';
 import {
   boundsOf, CREAM, cut, ellipsePts, hatch, inkLine, layer, rectPts, rrectPts,
