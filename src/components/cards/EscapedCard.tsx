@@ -1,14 +1,13 @@
-import { Animated, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   selectIsLastLevel,
   selectResultSummary,
   type GameSnapshot,
 } from '../../game/engine/selectors';
-import { colors } from '../../theme';
-import { useEntrance } from '../paper/useSpring';
 import { Card } from './Card';
 import type { CardAction } from './CardButton';
 import { CardText } from './CardText';
+import { Star } from './Star';
 
 type Props = {
   snapshot: GameSnapshot;
@@ -16,20 +15,6 @@ type Props = {
   onReplay: () => void;
   onPlayAgain: () => void;
 };
-
-function Star({ filled, index }: { filled: boolean; index: number }) {
-  const p = useEntrance(450 + index * 220, 4, 50);
-  return (
-    <Animated.Text
-      style={[
-        styles.star,
-        { opacity: filled ? 1 : 0.5, transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }) }, { rotate: p.interpolate({ inputRange: [0, 1], outputRange: ['-40deg', '0deg'] }) }] },
-      ]}
-    >
-      {filled ? '★' : '☆'}
-    </Animated.Text>
-  );
-}
 
 export function EscapedCard({ snapshot, onNext, onReplay, onPlayAgain }: Props) {
   const primary: CardAction = selectIsLastLevel(snapshot)
@@ -50,5 +35,4 @@ export function EscapedCard({ snapshot, onNext, onReplay, onPlayAgain }: Props) 
 
 const styles = StyleSheet.create({
   stars: { flexDirection: 'row', gap: 8 },
-  star: { fontSize: 44, color: colors.red },
 });

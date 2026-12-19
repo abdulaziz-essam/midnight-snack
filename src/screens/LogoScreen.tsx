@@ -1,8 +1,8 @@
-import { Canvas, Picture } from '@shopify/react-native-skia';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useEntrance } from '../components/paper/useSpring';
-import { splashPieces, type Piece } from '../story/scenes';
+import { SplashSprite } from '../components/splash/SplashSprite';
+import { splashPieces } from '../story/scenes';
 import { colors, fonts } from '../theme';
 
 type Props = {
@@ -11,16 +11,6 @@ type Props = {
 
 const SHOW_MS = 6200;
 const native = Platform.OS !== 'web';
-
-function Sprite({ piece, style }: { piece: Piece; style?: object }) {
-  return (
-    <Animated.View style={[{ position: 'absolute', width: piece.w, height: piece.h }, style]}>
-      <Canvas style={{ width: piece.w, height: piece.h }}>
-        <Picture picture={piece.picture} />
-      </Canvas>
-    </Animated.View>
-  );
-}
 
 const useValue = () => useState(() => new Animated.Value(0))[0];
 
@@ -86,7 +76,7 @@ export function LogoScreen({ onDone }: Props) {
 
       <View style={styles.desk} />
 
-      <Sprite
+      <SplashSprite
         piece={cookie}
         style={{
           left: cookieX,
@@ -95,7 +85,7 @@ export function LogoScreen({ onDone }: Props) {
           transform: [{ translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -14] }) }, { rotate: hop.interpolate({ inputRange: [0, 1], outputRange: ['-8deg', '8deg'] }) }],
         }}
       />
-      <Sprite
+      <SplashSprite
         piece={vacuum}
         style={{
           top: '50%',
@@ -106,7 +96,7 @@ export function LogoScreen({ onDone }: Props) {
           ],
         }}
       />
-      <Sprite
+      <SplashSprite
         piece={robot}
         style={{
           top: '50%',
